@@ -20,4 +20,46 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  // DSP (Meyda, the Web Audio graph) lives in src/hooks and reaches the scene and the
+  // panel only as AudioFeatures props. Hooks never import rendering code.
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/hooks/**'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        paths: [{
+          name: 'meyda',
+          message: 'DSP lives in src/hooks/useAudioAnalyzer.ts; components read AudioFeatures from props.',
+        }],
+      }],
+      'no-restricted-syntax': ['error',
+        {
+          selector: 'NewExpression[callee.name=/^(Audio|webkitAudio|OfflineAudio)Context$/]',
+          message: 'The Web Audio graph is built in src/hooks/useAudioAnalyzer.ts, not in components.',
+        },
+        {
+          selector: 'MemberExpression[property.name=/^(Audio|webkitAudio|OfflineAudio)Context$/]',
+          message: 'The Web Audio graph is built in src/hooks/useAudioAnalyzer.ts, not in components.',
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/hooks/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['three', 'three/*', '@react-three/*', '**/components/*'],
+          message: 'Hooks produce the feature stream and rendering consumes it; keep rendering imports out of src/hooks.',
+        }],
+      }],
+    },
+  },
+  {
+    files: ['tests/**/*.mjs'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
 ])
